@@ -8,20 +8,24 @@ A description of the CCI filesystems is here: https://docs.cci.rpi.edu/File_Syst
 
 ## build dependencies
 
-The following commands were tested on a SCOREC workstation running RHEL7 with a
-Nvidia Turing GPU.
-
 `cd` to a working directory that will contain *all* your source code (including
 this directory) and build directories.  That directory is referred to as `root`
 in the following bash scripts.
 
-Create a file named `envRhel7_turing.sh` with the following contents:
+`barn/gyroScatter` is a good choice for the location of the `root` directory.  More info on the `barn` filesystem is here: https://docs.cci.rpi.edu/File_System/#barn-long-term-storage
+
+Create a file named `envVolta.sh` with the following contents:
 
 ```
 export root=$PWD 
-module unuse /opt/scorec/spack/lmod/linux-rhel7-x86_64/Core 
-module use /opt/scorec/spack/v0154_2/lmod/linux-rhel7-x86_64/Core 
-module load gcc/10.1.0 cmake cuda/11.4
+
+module use /gpfs/u/software/dcs-rhel8-spack-install/v0162gccSpectrum/lmod/linux-rhel8-ppc64le/Core/
+module load spectrum-mpi/10.4-2ycgnlq
+module load cmake/3.20.0/1 cuda/11.1-3vj4c72
+
+export OMPI_CXX=g++
+export OMPI_CC=gcc
+export OMPI_FC=gfortran
 
 function getname() {
   name=$1
@@ -40,19 +44,19 @@ echo "kokkos install dir: $kk"
 ```
 
 
-Create a file named `buildAll_turing.sh` with the following contents:
+Create a file named `buildAll_volta.sh` with the following contents:
 
 ```
 #!/bin/bash -e
 
 #kokkos
 cd $root
-git clone -b 3.4.01 git@github.com:kokkos/kokkos.git
+git clone -b 3.4.01 https://github.com/kokkos/kokkos.git
 mkdir -p $kk
 cd $_/..
 cmake ../kokkos \
   -DCMAKE_CXX_COMPILER=$root/kokkos/bin/nvcc_wrapper \
-  -DKokkos_ARCH_TURING75=ON \
+  -DKokkos_ARCH_VOLTA70=ON \
   -DKokkos_ENABLE_SERIAL=ON \
   -DKokkos_ENABLE_OPENMP=off \
   -DKokkos_ENABLE_CUDA=on \
@@ -64,7 +68,7 @@ make -j 24 install
 
 #omegah
 cd $root
-git clone git@github.com:sandialabs/omega_h.git
+git clone https://github.com/sandialabs/omega_h.git
 [ -d $oh ] && rm -rf ${oh%%install}
 mkdir -p $oh 
 cd ${oh%%install}
@@ -73,7 +77,7 @@ cmake ../omega_h \
   -DBUILD_SHARED_LIBS=OFF \
   -DOmega_h_USE_Kokkos=ON \
   -DOmega_h_USE_CUDA=on \
-  -DOmega_h_CUDA_ARCH=75 \
+  -DOmega_h_CUDA_ARCH=70 \
   -DOmega_h_USE_MPI=OFF  \
   -DBUILD_TESTING=on  \
   -DCMAKE_CXX_COMPILER=g++ \
@@ -83,7 +87,7 @@ ctest
 
 #cabana
 cd $root
-git clone git@github.com:ECP-copa/Cabana.git cabana
+git clone https://github.com/ECP-copa/Cabana.git cabana
 [ -d $cab ] && rm -rf ${cab%%install}
 mkdir -p $cab
 cd ${cab%%install}
@@ -102,37 +106,25 @@ make -j 24 install
 Make the script executable:
 
 ```
-chmod +x buildAll_turing.sh
+chmod +x buildAll_volta.sh
 ```
 
 
 Source the environment script from this work directory:
 
 ```
-source envRhel7_turing.sh
+source envVolta.sh
 ```
 
 Run the build script:
 
 ```
-./buildAll_turing.sh
+./buildAll_volta.sh
 ```
 
 ## download kernel input data
 
-The following assumes that the environment is already setup (see above) and the
-`root` directory is the same directory used to build the dependencies.
-
-Note, this is ~500MB of data.  
-
-```
-mkdir $root/run 
-cd $_
-wget https://zenodo.org/record/7072575/files/gyroScatterData0.txt
-wget https://zenodo.org/record/7072575/files/gyroScatterData0_bmap.bin
-wget https://zenodo.org/record/7072575/files/gyroScatterData0_fmap.bin
-wget https://zenodo.org/record/7072575/files/gyroScatterData0_owners.bin
-```
+Use `scp` to copy the files to AiMOS.  See the README.md for download instructions.
 
 
 ## build gyroScatterEff
@@ -147,43 +139,27 @@ cmake -S gyroScatterEff -B build-gyroScatterEff-cuda -DDATA_DIR=run/
 cmake --build build-gyroScatterEff-cuda 
 ```
 
-## rebuild gyroScatterEff
-
-The following assumes that (1) the environment is already setup (see above) and the
-`root` directory is the same directory used to build the dependencies and (2) that `gyroScatterEff` was previously built.
-
-Use the following command to rebuild `gyroScatterEff` after making changes to its source code.  This command should be run from the `$root` directory.
-
-```
-cmake --build build-gyroScatterEff-cuda 
-```
-
 ## run 
 
-The following assumes that the environment is already setup (see above) and the
-`root` directory is the same directory used to build the dependencies.
+Jobs on AiMOS are scheduled to run using SLURM (https://docs.cci.rpi.edu/Slurm/).
+
+Create a SLURM job script named `runGyroScatter.sh` with the following contents:
 
 ```
-./build-gyroScatterEff-cuda/gyroScatterEff run/gyroScatterData0 0 10
-```
-
-Where `0` specifies use of the Omega_h arrays, and `10` is the number of times to run the kernel.
-
-Specifying `1` for the first argument will use the Cabana 'packed' AoSoA and `2` will use the Cabana 'split' AoSoAs (still a work in progress).
+#!/bin/bash
+#SBATCH --job-name=gyroScatter
+#SBATCH --output=gyroScatterEff-%a.out
+#SBATCH --error=gyroScatterEff-%a.err
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --time=00:05:00
+srun ./build-gyroScatterEff-cuda/gyroScatterEff run/gyroScatterData0 0 10
+``` 
 
 If all goes well the following output should appear:
 
 ```
 version 0.2.0
+mode: omegah
 done
 ```
-
-## timing data
-
-... coming soon ...
-
-we'll use kokkos profiling 
-https://github.com/kokkos/kokkos-tools/wiki/SimpleKernelTimer
-and some of the others listed here:
-https://github.com/kokkos/kokkos-tools/wiki
-
