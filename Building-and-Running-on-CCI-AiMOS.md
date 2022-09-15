@@ -168,7 +168,7 @@ Submit the job to SLURM:
 sbatch ./runGyroScatter.sh
 ```
 
-If all goes well the following output should appear in the slurm job output file:
+If all goes well the following output should appear in the slurm job output file (`slurm-<job#>.out`):
 
 ```
 version 0.2.0
