@@ -1,8 +1,8 @@
 ## Overview 
 
-The following instructions will build the gyroScatterEff kernel on the CCI Aimos system.
+The following instructions will build the gyroScatterEff kernel on the CCI AiMOS system.
 
-More info on Aimos is here: https://docs.cci.rpi.edu/clusters/DCS_Supercomputer/
+More info on AiMOS is here: https://docs.cci.rpi.edu/clusters/DCS_Supercomputer/
 
 A description of the CCI filesystems is here: https://docs.cci.rpi.edu/File_System/
 
