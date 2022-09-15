@@ -61,7 +61,7 @@ cmake ../kokkos \
   -DKokkos_ENABLE_OPENMP=off \
   -DKokkos_ENABLE_CUDA=on \
   -DKokkos_ENABLE_CUDA_LAMBDA=on \
-  -DKokkos_ENABLE_DEBUG=on \
+  -DKokkos_ENABLE_DEBUG=off \
   -DKokkos_ENABLE_PROFILING=on \
   -DCMAKE_INSTALL_PREFIX=$PWD/install
 make -j 24 install
@@ -74,6 +74,7 @@ mkdir -p $oh
 cd ${oh%%install}
 cmake ../omega_h \
   -DCMAKE_INSTALL_PREFIX=$oh \
+  -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_SHARED_LIBS=OFF \
   -DOmega_h_USE_Kokkos=ON \
   -DOmega_h_USE_CUDA=on \
@@ -92,7 +93,7 @@ git clone https://github.com/ECP-copa/Cabana.git cabana
 mkdir -p $cab
 cd ${cab%%install}
 cmake ../cabana \
-  -DCMAKE_BUILD_TYPE="Debug" \
+  -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=$root/kokkos/bin/nvcc_wrapper \
   -DCabana_ENABLE_MPI=OFF \
   -DCabana_ENABLE_CAJITA=OFF \
