@@ -62,7 +62,6 @@ cmake ../kokkos \
   -DKokkos_ENABLE_CUDA=on \
   -DKokkos_ENABLE_CUDA_LAMBDA=on \
   -DKokkos_ENABLE_DEBUG=off \
-  -DKokkos_ENABLE_PROFILING=on \
   -DCMAKE_INSTALL_PREFIX=$PWD/install
 make -j 24 install
 
