@@ -8,6 +8,11 @@ A description of the CCI filesystems is here: https://docs.cci.rpi.edu/File_Syst
 
 The CCI restricts outbound connections to the internet.  To access GitHub the proxy needs to be setup in your user account following the instructions here:  https://docs.cci.rpi.edu/landingpads/Proxy/
 
+After setting the environment variables, type the following command
+```
+git config --global http.proxy http://proxy:8888
+```
+
 ## build dependencies
 
 `cd` to a working directory that will contain *all* your source code (including
