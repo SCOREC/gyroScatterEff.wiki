@@ -135,8 +135,8 @@ The following assumes that the environment is already setup (see above) and the
 
 ```
 cd $root
-git clone git@github.com:SCOREC/gyroScatterEff
-cmake -S gyroScatterEff -B build-gyroScatterEff-cuda -DDATA_DIR=run/
+git clone https://github.com/SCOREC/gyroScatterEff
+cmake -S gyroScatterEff -B build-gyroScatterEff-cuda -DCMAKE_BUILD_TYPE=Release -DDATA_DIR=run/
 cmake --build build-gyroScatterEff-cuda 
 ```
 
@@ -149,6 +149,7 @@ Create a SLURM job script named `runGyroScatter.sh` with the following contents:
 ```
 #!/bin/bash
 #SBATCH --job-name=gyroScatter
+#SBATCH --gres=gpu:6
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --time=00:05:00
@@ -164,7 +165,7 @@ chmod +x runGyroScatter.sh
 Submit the job to SLURM:
 
 ```
-sbatch --gres=gpu:6 ./runGyroScatter.sh
+sbatch ./runGyroScatter.sh
 ```
 
 If all goes well the following output should appear in the slurm job output file:
