@@ -82,8 +82,7 @@ cmake ../omega_h \
   -DBUILD_TESTING=on  \
   -DCMAKE_CXX_COMPILER=g++ \
   -DKokkos_PREFIX=$kk/lib64/cmake
-make VERBOSE=1 -j8 install
-ctest
+make -j8 install
 
 #cabana
 cd $root
