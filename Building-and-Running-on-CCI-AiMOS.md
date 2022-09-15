@@ -148,15 +148,25 @@ Create a SLURM job script named `runGyroScatter.sh` with the following contents:
 ```
 #!/bin/bash
 #SBATCH --job-name=gyroScatter
-#SBATCH --output=gyroScatterEff-%a.out
-#SBATCH --error=gyroScatterEff-%a.err
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --time=00:05:00
 srun ./build-gyroScatterEff-cuda/gyroScatterEff run/gyroScatterData0 0 10
 ``` 
 
-If all goes well the following output should appear:
+Make it executable:
+
+```
+chmod +x runGyroScatter.sh
+```
+
+Submit the job to SLURM:
+
+```
+sbatch --gres=gpu:6 ./runGyroScatter.sh
+```
+
+If all goes well the following output should appear in the slurm job output file:
 
 ```
 version 0.2.0
