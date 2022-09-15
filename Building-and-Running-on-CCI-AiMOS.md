@@ -6,6 +6,8 @@ More info on AiMOS is here: https://docs.cci.rpi.edu/clusters/DCS_Supercomputer/
 
 A description of the CCI filesystems is here: https://docs.cci.rpi.edu/File_System/
 
+The CCI restricts outbound connections to the internet.  To access GitHub the proxy needs to be setup in your user account following the instructions here:  https://docs.cci.rpi.edu/landingpads/Proxy/
+
 ## build dependencies
 
 `cd` to a working directory that will contain *all* your source code (including
