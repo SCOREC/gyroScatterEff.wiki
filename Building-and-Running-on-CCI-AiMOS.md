@@ -58,7 +58,7 @@ Create a file named `buildAll_volta.sh` with the following contents:
 
 #kokkos
 cd $root
-git clone -b 3.4.01 https://github.com/kokkos/kokkos.git
+git clone -b master https://github.com/kokkos/kokkos.git
 mkdir -p $kk
 cd $_/..
 cmake ../kokkos \
