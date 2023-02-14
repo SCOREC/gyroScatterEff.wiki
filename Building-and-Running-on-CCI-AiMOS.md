@@ -43,7 +43,8 @@ function getname() {
 export kk=$root/`getname kokkos`/install
 export oh=$root/`getname omegah`/install
 export cab=$root/`getname cabana`/install
-CMAKE_PREFIX_PATH=$kk:$kk/lib64/cmake:$oh:$cab:$CMAKE_PREFIX_PATH
+export mf=$root/`getname meshFields`/install
+CMAKE_PREFIX_PATH=$kk:$kk/lib64/cmake:$oh:$cab:$mf:$CMAKE_PREFIX_PATH
 
 cm=`which cmake`
 echo "cmake: $cm"
@@ -58,7 +59,7 @@ Create a file named `buildAll_volta.sh` with the following contents:
 
 #kokkos
 cd $root
-git clone -b master https://github.com/kokkos/kokkos.git
+git clone -b 3.6.00 https://github.com/kokkos/kokkos.git
 mkdir -p $kk
 cd $_/..
 cmake ../kokkos \
@@ -107,6 +108,14 @@ cmake ../cabana \
   -DCabana_ENABLE_Cuda=ON \
   -DCMAKE_INSTALL_PREFIX=$cab
 make -j 24 install
+#meshFields
+cd $root
+git clone https://git@github.com/SCOREC/meshFields.git
+cmake -S meshFields -B ${mf%%install} \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_INSTALL_PREFIX=$mf
+cmake --build ${mf%%install} -j2 --target install
+
 ```
 
 Make the script executable:
