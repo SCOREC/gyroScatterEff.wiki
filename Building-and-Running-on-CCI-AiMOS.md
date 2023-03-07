@@ -27,7 +27,7 @@ Create a file named `envVolta.sh` with the following contents:
 export root=$PWD 
 
 module use /gpfs/u/software/dcs-rhel8-spack-install/v0162gccSpectrum/lmod/linux-rhel8-ppc64le/Core/
-module load spectrum-mpi/10.4-2ycgnlq
+module load spectrum-mpi/10.4-2ycgnlq gcc/8.4.1
 module load cmake/3.20.0/1 cuda/11.1-3vj4c72
 
 export OMPI_CXX=g++
